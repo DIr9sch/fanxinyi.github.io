@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>樊心怡 (Fan Xinyi) - 视觉设计作品集</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* --- Color Palette (Cyberpunk Dark) --- */
+            --color-bg: #0A0A0A;
+            --color-text-primary: #E0E0E0;
+            --color-text-secondary: #888888;
+            --color-primary: #00F2EA; /* Neon Teal */
+            --color-secondary: #FF00FF; /* Magenta */
+            --color-surface-1: #1A1A1A; /* Card backgrounds */
+            --color-surface-2: #2A2A2A; /* Hover states */
+            --color-border: rgba(255, 255, 255, 0.1);
+
+            /* --- Typography --- */
+            --font-family-heading: 'Syne', sans-serif;
+            --font-family-body: 'Inter', sans-serif;
+            --font-size-base: 16px;
+            --line-height-base: 1.8;
+
+            /* --- 8pt Grid System --- */
+            --spacing-unit: 8px;
+            --spacing-xs: var(--spacing-unit);      /* 8px */
+            --spacing-sm: calc(2 * var(--spacing-unit)); /* 16px */
+            --spacing-md: calc(3 * var(--spacing-unit)); /* 24px */
+            --spacing-lg: calc(4 * var(--spacing-unit)); /* 32px */
+            --spacing-xl: calc(6 * var(--spacing-unit)); /* 48px */
+            --spacing-xxl: calc(8 * var(--spacing-unit));/* 64px */
+
+            /* --- Layout --- */
+            --container-max-width: 1200px;
+            --nav-height: 96px; /* 12 * 8px */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: var(--font-size-base);
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text-primary);
+            font-family: var(--font-family-body);
+            line-height: var(--line-height-base);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* --- Grid System & Layout --- */
+        .container {
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: 0 var(--spacing-lg); /* 32px side padding */
+            width: 100%;
+        }
+
+        .section {
+            padding: var(--spacing-xxl) 0; /* 64px top/bottom padding */
+            position: relative;
+        }
+
+        /* Re-usable Grid */
+        .grid-12 {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--spacing-md); /* 24px gap */
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .deco-shape {
+            position: absolute;
+            z-index: -1;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--color-primary), transparent 60%);
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .shape-1 { top: 10%; left: 5%; width: 200px; height: 200px; }
+        .shape-2 { top: 60%; right: -5%; width: 300px; height: 300px; }
+        .shape-3 { bottom: 20%; left: -10%; width: 400px; height: 400px; background: radial-gradient(circle, var(--color-secondary), transparent 60%); }
+
+        /* --- Navigation --- */
+        .main-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background-color: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--color-border);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .nav-logo {
+            font-family: var(--font-family-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--color-text-primary);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: var(--spacing-lg);
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-text-primary);
+            font-weight: 500;
+            font-size: 1rem;
+            position: relative;
+            transition: color 0.3s ease;
+            padding: var(--spacing-xs) 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--color-primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--color-primary);
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+        
+        .nav-toggle { display: none; }
+
+        /* --- Main Content Sections --- */
+        .main-content {
+            padding-top: var(--nav-height);
+            opacity: 0;
+            animation: fadeIn 300ms ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-title {
+            font-family: var(--font-family-heading);
+            font-size: 3rem;
+            margin-bottom: var(--spacing-xl);
+            text-align: center;
+            color: var(--color-text-primary);
+        }
+
+        /* --- Home Section --- */
+        #home {
+            min-height: calc(100vh - var(--nav-height));
+            display: flex;
+            align-items: center;
+        }
+
+        .home-grid {
+            align-items: center;
+        }
+
+        .home-text {
+            grid-column: span 6;
+        }
+
+        .home-title {
+            font-family: var(--font-family-heading);
+            font-size: 5rem; /* Adjusted for 1200px container */
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+            text-shadow: 0 0 10px rgba(0, 242, 234, 0.5);
+        }
+
+        .home-subtitle {
+            font-size: 1.125rem;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-lg);
+            max-width: 90%;
+        }
+
+        .skill-tags {
+            display: flex;
+            justify-content: flex-start;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .skill-tag {
+            background-color: transparent;
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 30px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(0, 242, 234, 0.1);
+        }
+
+        .home-gallery {
+            grid-column: 8 / span 5;
+            display: flex;
+            gap: 24px;
+            position: relative;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .home-gallery .portfolio-card {
+            flex: 1;
+            aspect-ratio: 3 / 4;
+            border-radius: 16px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            object-fit: cover;
+        }
+        
+        .home-gallery .portfolio-card:nth-child(1) {
+            transform: translateY(-12px); /* Total 24px vertical stagger */
+        }
+        
+        .home-gallery .portfolio-card:nth-child(2) {
+            transform: translateY(12px);
+        }
+
+        .home-gallery .portfolio-card:hover {
+            transform: scale(1.05) translateY(var(--hover-y, 0)) !important;
+            z-index: 10;
+        }
+        .home-gallery .portfolio-card:nth-child(1):hover { --hover-y: -12px; }
+        .home-gallery .portfolio-card:nth-child(2):hover { --hover-y: 12px; }
+
+        .scroll-down {
+            position: absolute;
+            bottom: var(--spacing-lg);
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            transition: color 0.3s ease;
+        }
+        .scroll-down:hover {
+            color: var(--color-primary);
+        }
+
+        /* --- Portfolio Section --- */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .filter-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-color);
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(0, 242, 234, 0.4);
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .portfolio-card {
+            grid-column: span 6; /* Each card takes 6 of 12 columns */
+            background-color: var(--color-surface-1);
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            aspect-ratio: 16 / 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            border: 1px solid var(--color-border);
+        }
+
+        .portfolio-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), filter 0.6s ease;
+            filter: grayscale(20%) brightness(0.8);
+        }
+
+        .portfolio-card-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,242,234,0.2) 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-start;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .portfolio-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 242, 234, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .portfolio-card:hover .portfolio-card-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-card:hover img {
+            transform: scale(1.1);
+            filter: grayscale(0%) brightness(1);
+        }
+
+        .portfolio-card-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            transform: translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: var(--text-color);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .portfolio-card:hover .portfolio-card-title {
+            transform: translateY(0);
+        }
+
+        /* --- Visual Design CTA Section --- */
+        .visual-design-cta {
+            background-color: var(--color-surface-1);
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--spacing-xxl) 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-cta-card {
+            background: linear-gradient(135deg, rgba(0, 242, 234, 0.05) 0%, rgba(255, 0, 255, 0.05) 100%);
+            border: 1px solid var(--color-border);
+            border-radius: 24px;
+            padding: var(--spacing-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+
+        .visual-cta-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--color-primary);
+            box-shadow: 0 20px 40px rgba(0, 242, 234, 0.15);
+            background: linear-gradient(135deg, rgba(0, 242, 234, 0.1) 0%, rgba(255, 0, 255, 0.1) 100%);
+        }
+
+        .visual-cta-content {
+            flex: 1;
+        }
+
+        .visual-cta-tag {
+            display: inline-block;
+            color: var(--color-primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .visual-cta-title {
+            font-family: var(--font-family-heading);
+            font-size: 2.5rem;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .visual-cta-desc {
+            color: var(--color-text-secondary);
+            font-size: 1.125rem;
+            max-width: 500px;
+        }
+
+        .visual-cta-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--color-primary);
+            color: var(--color-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .visual-cta-card:hover .visual-cta-icon {
+            transform: rotate(-45deg) scale(1.1);
+            background: var(--color-secondary);
+            box-shadow: 0 0 20px var(--color-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .visual-cta-card {
+                flex-direction: column;
+                text-align: center;
+                gap: var(--spacing-lg);
+                padding: var(--spacing-lg);
+            }
+            .visual-cta-title { font-size: 2rem; }
+            .visual-cta-desc { margin: 0 auto; }
+        }
+
+        /* --- About Section --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--spacing-xl);
+            align-items: center;
+        }
+
+        .about-text {
+            grid-column: span 6;
+        }
+
+        .skills-list {
+            grid-column: 8 / span 5;
+        }
+
+        .about-text h3 {
+            font-family: var(--font-family-heading);
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .about-text p {
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-secondary);
+        }
+
+        .contact-info {
+            margin-top: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .contact-item {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-surface-1);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            width: fit-content;
+        }
+
+        .contact-item:hover {
+            background: rgba(0, 242, 234, 0.1);
+            border-color: var(--color-primary);
+            transform: translateX(10px);
+        }
+
+        .contact-item i {
+            color: var(--color-primary);
+            font-size: 1.2rem;
+        }
+
+        .contact-item span {
+            font-family: var(--font-family-heading);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .copy-feedback {
+            position: absolute;
+            right: -100%;
+            background: var(--color-primary);
+            color: var(--color-bg);
+            padding: var(--spacing-sm) var(--spacing-md);
+            top: 0;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            transition: right 0.3s ease;
+            font-weight: bold;
+        }
+
+        .contact-item.copied .copy-feedback {
+            right: 0;
+        }
+
+        .skills-list h3 {
+            font-family: var(--font-family-heading);
+            font-size: 2rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .skill-item {
+            margin-bottom: var(--spacing-sm);
+        }
+        .skill-item strong {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: var(--spacing-xs);
+        }
+        .skill-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--color-surface-1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .skill-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            border-radius: 4px;
+            box-shadow: 0 0 10px var(--color-primary);
+        }
+
+        /* --- Footer --- */
+        .footer {
+            background-color: var(--color-surface-1);
+            padding: var(--spacing-xl) 0;
+            text-align: center;
+            border-top: 1px solid var(--color-border);
+        }
+        .social-links {
+            margin-bottom: var(--spacing-sm);
+        }
+        .social-links a {
+            color: var(--color-text-secondary);
+            font-size: 1.5rem;
+            margin: 0 var(--spacing-sm);
+            transition: color 0.3s ease;
+        }
+        .social-links a:hover {
+            color: var(--color-primary);
+        }
+        .footer p {
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+        }
+
+        /* --- Project Detail Modal --- */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            border-radius: 20px;
+            overflow-y: auto;
+            position: relative;
+            padding: 5rem;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 20px 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 50px rgba(0, 242, 234, 0.1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2.5rem;
+            color: var(--grey-dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .modal-close:hover { 
+            color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-family: var(--font-heading);
+            font-size: 4rem;
+            margin-bottom: 3rem;
+            line-height: 1.1;
+        }
+
+        .detail-section { margin-bottom: 5rem; }
+        .detail-section h3 {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+            position: relative;
+        }
+        .detail-section h3::after {
+            content: "";
+            position: absolute;
+            left: 0; bottom: -5px;
+            width: 50px; height: 3px;
+            background: var(--primary-color);
+        }
+        .detail-section p { 
+            color: var(--grey-dark);
+            font-size: 1.1rem;
+            max-width: 800px;
+        }
+        .detail-section img {
+            width: 100%;
+            border-radius: 12px;
+            margin-top: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 1440px) {
+            .home-title {
+                font-size: 4.5rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .home-grid, .about-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-xl);
+                text-align: center;
+            }
+            .home-text, .about-text, .skills-list {
+                grid-column: span 12;
+            }
+            .home-gallery {
+                grid-column: span 12;
+                max-width: 600px;
+                margin: 0 auto;
+                display: flex !important;
+                gap: 24px;
+            }
+            .home-gallery .portfolio-card:nth-child(1) {
+                transform: translateY(-12px) !important;
+            }
+            .home-gallery .portfolio-card:nth-child(2) {
+                transform: translateY(12px) !important;
+            }
+            .skill-tags, .contact-info {
+                justify-content: center;
+            }
+            .contact-item {
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: block;
+                font-size: 1.5rem;
+                cursor: pointer;
+                background: none;
+                border: none;
+                color: var(--color-text-primary);
+                z-index: 1001;
+            }
+            .nav-links {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                background: var(--color-bg);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: var(--spacing-lg);
+                transform: translateX(100%);
+                transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            }
+            .nav-links.active {
+                transform: translateX(0);
+            }
+            .nav-links a {
+                font-size: 2rem;
+            }
+
+            .home-title { font-size: 3rem; }
+            .section { padding: var(--spacing-xl) 0; }
+            .section-title { font-size: 2.5rem; }
+            .modal-content { padding: var(--spacing-lg); }
+            .modal-title { font-size: 2rem; }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 0 var(--spacing-md);
+            }
+            .home-title {
+                font-size: 2.5rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Decorative Shapes -->
+    <div class="deco-shape shape-1"></div>
+    <div class="deco-shape shape-2"></div>
+    <div class="deco-shape shape-3"></div>
+
+    <!-- Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="container nav-container">
+            <a href="#home" class="nav-logo" aria-label="Homepage">樊心怡</a>
+            <button class="nav-toggle" aria-label="Toggle navigation menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links">
+                <li><a href="#home" class="active">首页</a></li>
+                <li><a href="#portfolio">作品集</a></li>
+                <li><a href="visual_design.html">视觉设计</a></li>
+                <li><a href="#about">关于我</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Home Section -->
+        <section id="home" class="section">
+            <div class="container grid-12 home-grid">
+                <div class="home-text">
+                    <h1 class="home-title">樊心怡</h1>
+                    <p class="home-subtitle">一位热爱构建美学与解决问题的视觉传达设计师，专注于创造具有未来感的数字体验。</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">UI/UX 设计</span>
+                        <span class="skill-tag">品牌视觉识别</span>
+                        <span class="skill-tag">交互设计</span>
+                        <span class="skill-tag">平面设计</span>
+                    </div>
+                </div>
+                <div class="home-gallery">
+                    <div class="portfolio-card">
+                        <img src="portfolio_vase.jpg.jpg" alt="花艺设计与极简美学" loading="lazy">
+                        <div class="portfolio-card-overlay">
+                            <h3 class="portfolio-card-title">花艺视觉设计</h3>
+                        </div>
+                    </div>
+                    <div class="portfolio-card">
+                        <img src="portfolio_bottle.jpg.jpg" alt="Veracruz 品牌瓶体设计" loading="lazy">
+                        <div class="portfolio-card-overlay">
+                            <h3 class="portfolio-card-title">Veracruz 品牌设计</h3>
+                        </div>
+                    </div>
+                </div>
+                <a href="#portfolio" class="scroll-down" aria-label="Scroll to portfolio">
+                    浏览我的作品 <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Portfolio Section -->
+        <section id="portfolio" class="section">
+            <div class="container">
+                <h2 class="section-title">作品集</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="uiux">UI/UX</button>
+                    <button class="filter-btn" data-filter="branding">品牌设计</button>
+                    <button class="filter-btn" data-filter="graphic">平面设计</button>
+                </div>
+                <div class="portfolio-grid">
+                    <div class="portfolio-card" data-category="graphic">
+                        <img src="portfolio_01.jpg.jpg" 
+                             alt="视觉插画设计" loading="lazy">
+                        <div class="portfolio-card-overlay">
+                            <h3 class="portfolio-card-title">视觉插画设计</h3>
+                        </div>
+                    </div>
+                    <div class="portfolio-card" data-category="branding">
+                        <img src="portfolio_02.jpg.jpg" 
+                             alt="咖啡品牌视觉识别" loading="lazy">
+                        <div class="portfolio-card-overlay">
+                            <h3 class="portfolio-card-title">咖啡品牌视觉识别</h3>
+                        </div>
+                    </div>
+                    <div class="portfolio-card" data-category="graphic">
+                        <img src="portfolio_03.jpg.jpg" 
+                             alt="信息图表设计" loading="lazy">
+                        <div class="portfolio-card-overlay">
+                            <h3 class="portfolio-card-title">信息图表设计</h3>
+                        </div>
+                    </div>
+                    <div class="portfolio-card" data-category="graphic">
+                        <img src="portfolio_04.jpg.jpg" 
+                             alt="海报设计" loading="lazy">
+                        <div class="portfolio-card-overlay">
+                            <h3 class="portfolio-card-title">海报设计</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Design Entry Section -->
+        <section class="visual-design-cta" aria-labelledby="visual-cta-title">
+            <div class="container">
+                <a href="visual_design.html" class="visual-cta-card" aria-label="查看视觉设计效果图页面">
+                    <div class="visual-cta-content">
+                        <span class="visual-cta-tag">Featured Explore</span>
+                        <h2 id="visual-cta-title" class="visual-cta-title">视觉设计效果图</h2>
+                        <p class="visual-cta-desc">探索前沿视觉实验与商业落地设计的完美平衡，点击查看完整效果图集。</p>
+                    </div>
+                    <div class="visual-cta-icon" aria-hidden="true">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <div class="container">
+                <h2 class="section-title">关于我</h2>
+                <div class="about-grid">
+                    <div class="about-text">
+                        <h3>你好，我是樊心怡。</h3>
+                        <p>我是一名充满热情的视觉传达设计师，拥有一定的行业经验。我坚信设计是功能与美学的结合体，致力于通过清晰、优雅和以用户为中心的视觉方案来解决复杂的商业问题。</p>
+                        <p>从数字界面的像素完美，到品牌故事的深入人心，我的工作跨越了多个领域。我享受从0到1创造一个产品的过程，也乐于在现有体系中进行优化和迭代。</p>
+                        
+                        <div class="contact-info">
+                            <div class="contact-item" data-clipboard="2645558318@qq.com">
+                                <i class="fas fa-envelope"></i>
+                                <span>2645558318@qq.com</span>
+                                <span class="copy-feedback">已复制!</span>
+                            </div>
+                            <div class="contact-item" data-clipboard="18973544570">
+                                <i class="fas fa-phone"></i>
+                                <span>189-7354-4570</span>
+                                <span class="copy-feedback">已复制!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skills-list">
+                        <h3>专业技能栈</h3>
+                        <div class="skill-item">
+                            <strong>UI/UX & 交互设计</strong>
+                            <div class="skill-bar"><div class="skill-bar-fill" style="width: 90%;"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <strong>品牌视觉 & 平面设计</strong>
+                            <div class="skill-bar"><div class="skill-bar-fill" style="width: 85%;"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <strong>设计工具 (Figma, Sketch, Adobe Suite)</strong>
+                            <div class="skill-bar"><div class="skill-bar-fill" style="width: 95%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="social-links">
+                <a href="#"><i class="fab fa-behance"></i></a>
+                <a href="#"><i class="fab fa-dribbble"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+            <p>&copy; 2024 樊心怡. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Project Detail Modal -->
+    <div id="project-modal" class="modal">
+        <div class="modal-content">
+            <i id="modal-close-btn" class="fas fa-times modal-close"></i>
+            <h2 class="modal-title">智能家居 App 概念设计</h2>
+            
+            <div class="detail-section">
+                <h3>1. 设计背景</h3>
+                <p>随着物联网技术的发展，智能家居市场迅速扩大，但许多现有 App 存在操作复杂、视觉混乱的问题。本次设计的核心目标是为一款新的智能家居系统打造一个极简、直观、易于上手的移动控制端，降低用户学习成本，提升日常使用体验。</p>
+            </div>
+
+            <div class="detail-section">
+                <h3>2. 效果图</h3>
+                <img src="portfolio_01.jpg.jpg" alt="国潮风格礼盒系列" loading="lazy">
+                <img src="portfolio_02.jpg.jpg" alt="NFC智能咖啡罐" loading="lazy">
+            </div>
+
+            <div class="detail-section">
+                <h3>3. 设计亮点</h3>
+                <p><strong>场景化主页:</strong> 改变了传统以设备列表为主的首页，创新性地采用“回家”、“离家”、“影院模式”等场景卡片，用户一键即可控制一组设备，操作效率极大提升。</p>
+                <p><strong>情感化反馈:</strong> 在灯光调节、温度设定等操作中加入了细腻的过渡动画和色彩反馈，让冷冰冰的设备控制变得更具人文关怀。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Parallax Effect for Decorative Shapes ---
+        document.addEventListener('mousemove', (e) => {
+            const shapes = document.querySelectorAll('.deco-shape');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+
+            shapes.forEach((shape, index) => {
+                const speed = (index + 1) * 20;
+                const moveX = (x * speed) - (speed / 2);
+                const moveY = (y * speed) - (speed / 2);
+                shape.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+
+        // --- Copy to Clipboard Functionality ---
+        const contactItems = document.querySelectorAll('.contact-item');
+        contactItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const textToCopy = item.getAttribute('data-clipboard');
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    item.classList.add('copied');
+                    setTimeout(() => {
+                        item.classList.remove('copied');
+                    }, 2000);
+                });
+            });
+        });
+
+        // --- High-Performance Particle System (WebGL) ---
+        // Implementation provided by Fan Xinyi's custom particle library
+        
+        class ParticleSystem {
+            constructor(canvas, config = {}) {
+                this.canvas = canvas;
+                this.gl = canvas.getContext('webgl', { antialias: false, alpha: true });
+                if (!this.gl) return;
+
+                this.config = Object.assign({
+                    particleCount: 5000,
+                    lifetime: { min: 2, max: 4 },
+                    speed: { min: 0.2, max: 1.0 },
+                    size: { min: 1, max: 3 },
+                    gravity: 0.02,
+                    wind: 0.005,
+                    colors: ['#00F2EA', '#FF00FF', '#FFFFFF', '#007FFF'],
+                    interaction: { radius: 200, strength: 0.8, type: 'repulse' },
+                    emitter: { type: 'area', position: { x: 0.5, y: 0.5 }, size: { w: 1, h: 1 } },
+                    behavior: 'drift'
+                }, config);
+
+                this.particles = new Float32Array(this.config.particleCount * 11);
+                this.initShaders();
+                this.initBuffers();
+                this.resetParticles();
+                this.mouse = { x: -1000, y: -1000, active: false };
+                this.lastTime = 0;
+                this.fps = 0;
+                this.frameCount = 0;
+                this.fpsTime = 0;
+                this.isVisible = true;
+                this.opacity = 0.5;
+                this.bindEvents();
+            }
+
+            initShaders() {
+                const vs = this.createShader(this.gl.VERTEX_SHADER, `
+                    attribute vec2 a_position; attribute float a_size; attribute vec4 a_color;
+                    uniform vec2 u_resolution; varying vec4 v_color;
+                    void main() {
+                        vec2 clip = (a_position / u_resolution) * 2.0 - 1.0;
+                        gl_Position = vec4(clip * vec2(1, -1), 0, 1);
+                        gl_PointSize = a_size; v_color = a_color;
+                    }
+                `);
+                const fs = this.createShader(this.gl.FRAGMENT_SHADER, `
+                    precision mediump float; varying vec4 v_color;
+                    void main() {
+                        if (distance(gl_PointCoord, vec2(0.5)) > 0.5) discard;
+                        gl_FragColor = v_color;
+                    }
+                `);
+                this.program = this.gl.createProgram();
+                this.gl.attachShader(this.program, vs);
+                this.gl.attachShader(this.program, fs);
+                this.gl.linkProgram(this.program);
+                this.locations = {
+                    position: this.gl.getAttribLocation(this.program, 'a_position'),
+                    size: this.gl.getAttribLocation(this.program, 'a_size'),
+                    color: this.gl.getAttribLocation(this.program, 'a_color'),
+                    resolution: this.gl.getUniformLocation(this.program, 'u_resolution')
+                };
+            }
+
+            createShader(type, source) {
+                const shader = this.gl.createShader(type);
+                this.gl.shaderSource(shader, source);
+                this.gl.compileShader(shader);
+                return shader;
+            }
+
+            initBuffers() {
+                this.buffer = this.gl.createBuffer();
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.buffer);
+            }
+
+            resetParticles() {
+                const colors = this.config.colors.map(hex => [
+                    parseInt(hex.slice(1, 3), 16) / 255,
+                    parseInt(hex.slice(3, 5), 16) / 255,
+                    parseInt(hex.slice(5, 7), 16) / 255
+                ]);
+                for (let i = 0; i < this.config.particleCount; i++) this.resetParticle(i, colors);
+            }
+
+            resetParticle(i, colors) {
+                const idx = i * 11;
+                this.particles[idx] = Math.random() * this.canvas.width;
+                this.particles[idx + 1] = Math.random() * this.canvas.height;
+                const a = Math.random() * Math.PI * 2, s = this.config.speed.min + Math.random() * (this.config.speed.max - this.config.speed.min);
+                this.particles[idx + 2] = Math.cos(a) * s; this.particles[idx + 3] = Math.sin(a) * s;
+                this.particles[idx + 4] = 0; this.particles[idx + 5] = this.config.lifetime.min + Math.random() * (this.config.lifetime.max - this.config.lifetime.min);
+                this.particles[idx + 6] = this.config.size.min + Math.random() * (this.config.size.max - this.config.size.min);
+                const c = colors[Math.floor(Math.random() * colors.length)];
+                this.particles[idx + 7] = c[0]; this.particles[idx + 8] = c[1]; this.particles[idx + 9] = c[2]; this.particles[idx + 10] = 1.0;
+            }
+
+            bindEvents() {
+                const up = (e) => {
+                    const r = this.canvas.getBoundingClientRect();
+                    this.mouse.x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+                    this.mouse.y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+                    this.mouse.active = true;
+                };
+                window.addEventListener('mousemove', up); window.addEventListener('touchstart', up); window.addEventListener('touchmove', up);
+                window.addEventListener('touchend', () => this.mouse.active = false); window.addEventListener('mouseleave', () => this.mouse.active = false);
+            }
+
+            update(dt) {
+                const { width, height } = this.canvas, { gravity, wind, behavior, interaction } = this.config;
+                for (let i = 0; i < this.config.particleCount; i++) {
+                    const idx = i * 11;
+                    this.particles[idx + 4] += dt;
+                    if (this.particles[idx + 4] >= this.particles[idx + 5]) { this.resetParticle(i, this.config.colors.map(h => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255])); continue; }
+                    
+                    if (behavior === 'gravity') this.particles[idx + 3] += gravity;
+                    else if (behavior === 'spiral') {
+                        const dx = this.particles[idx] - width/2, dy = this.particles[idx+1] - height/2, d = Math.sqrt(dx*dx+dy*dy);
+                        this.particles[idx+2] += -dy/d*0.1; this.particles[idx+3] += dx/d*0.1;
+                    } else {
+                        this.particles[idx+2] += (Math.random()-0.5)*0.2 + wind; this.particles[idx+3] += (Math.random()-0.5)*0.2;
+                    }
+
+                    if (this.mouse.active) {
+                        const dx = this.particles[idx] - this.mouse.x, dy = this.particles[idx+1] - this.mouse.y, d = Math.sqrt(dx*dx+dy*dy);
+                        if (d < interaction.radius) {
+                            const f = (interaction.radius - d) / interaction.radius * interaction.strength;
+                            const fac = interaction.type === 'repulse' ? 1 : -1;
+                            this.particles[idx+2] += dx/d*f*fac; this.particles[idx+3] += dy/d*f*fac;
+                        }
+                    }
+                    this.particles[idx] += this.particles[idx + 2]; this.particles[idx + 1] += this.particles[idx + 3];
+                    this.particles[idx + 10] = Math.sin(this.particles[idx+4]/this.particles[idx+5]*Math.PI) * this.opacity;
+                }
+            }
+
+            render() {
+                this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+                this.gl.clear(this.gl.COLOR_BUFFER_BIT);
+                this.gl.useProgram(this.program);
+                this.gl.uniform2f(this.locations.resolution, this.canvas.width, this.canvas.height);
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.buffer);
+                this.gl.bufferData(this.gl.ARRAY_BUFFER, this.particles, this.gl.DYNAMIC_DRAW);
+                const s = 11 * 4;
+                this.gl.enableVertexAttribArray(this.locations.position);
+                this.gl.vertexAttribPointer(this.locations.position, 2, this.gl.FLOAT, false, s, 0);
+                this.gl.enableVertexAttribArray(this.locations.size);
+                this.gl.vertexAttribPointer(this.locations.size, 1, this.gl.FLOAT, false, s, 2*4);
+                this.gl.enableVertexAttribArray(this.locations.color);
+                this.gl.vertexAttribPointer(this.locations.color, 4, this.gl.FLOAT, false, s, 7*4);
+                this.gl.enable(this.gl.BLEND); this.gl.blendFunc(this.gl.SRC_ALPHA, this.gl.ONE_MINUS_SRC_ALPHA);
+                this.gl.drawArrays(this.gl.POINTS, 0, this.config.particleCount);
+            }
+
+            start() {
+                const loop = (t) => {
+                    const dt = (t - this.lastTime) / 1000; this.lastTime = t;
+                    this.update(dt || 0.016); this.render();
+                    this.frameCount++; this.fpsTime += dt;
+                    if (this.fpsTime >= 1) { this.fps = this.frameCount; this.frameCount = 0; this.fpsTime = 0; }
+                    this.animationId = requestAnimationFrame(loop);
+                };
+                requestAnimationFrame(loop);
+            }
+
+            getStats() { return { fps: this.fps, particles: this.config.particleCount, memory: (this.particles.byteLength / 1024 / 1024).toFixed(2) + ' MB' }; }
+        }
+
+        class DebugPanel {
+            constructor(ps) {
+                this.ps = ps; this.container = document.createElement('div');
+                this.container.style.cssText = 'position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.7);color:#00F2EA;padding:10px;border:1px solid #00F2EA;border-radius:4px;font-family:monospace;z-index:10000;font-size:12px;pointer-events:none;';
+                document.body.appendChild(this.container);
+                const up = () => {
+                    const s = this.ps.getStats();
+                    this.container.innerHTML = `<div>Particles: ${s.particles}</div><div>FPS: ${s.fps}</div><div>Memory: ${s.memory}</div>`;
+                    requestAnimationFrame(up);
+                };
+                up();
+            }
+        }
+
+        const canvas = document.getElementById('particle-canvas');
+        const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+        window.addEventListener('resize', resize); resize();
+        const ps = new ParticleSystem(canvas);
+        ps.start();
+        new DebugPanel(ps);
+
+        // Shortcut keys
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'b') { // Change behavior
+                const b = ['drift', 'gravity', 'spiral'];
+                ps.config.behavior = b[(b.indexOf(ps.config.behavior) + 1) % b.length];
+            }
+        });
+
+        // --- Mobile Navigation Toggle ---
+        const navToggle = document.querySelector('.nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        navToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // --- Active Nav Link on Scroll ---
+        const sections = document.querySelectorAll('.section');
+        const navLi = document.querySelectorAll('.nav-links li a');
+        window.addEventListener('scroll', ()=> {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - var(--nav-height)) {
+                    current = section.getAttribute('id');
+                }
+            })
+            navLi.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') == '#' + current) {
+                    a.classList.add('active');
+                }
+            })
+        });
+
+        // --- Portfolio Filtering ---
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const portfolioCards = document.querySelectorAll('.portfolio-card');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Set active class on button
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                const filter = button.dataset.filter;
+                portfolioCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // --- Modal Logic ---
+        const modal = document.getElementById('project-modal');
+        const openModalButtons = document.querySelectorAll('.portfolio-card');
+        const closeModalButton = document.getElementById('modal-close-btn');
+
+        openModalButtons.forEach(card => {
+            card.addEventListener('click', () => {
+                modal.style.display = 'flex';
+            });
+        });
+
+        closeModalButton.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
